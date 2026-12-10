@@ -62,12 +62,12 @@ def fetch_trails(resort: dict) -> List[dict]:
     # Group ways by (name, official color) — OSM often splits one trail into
     # multiple ways at lift crossings or intersections
     groups = {}
-    for el in elements:
-        tags = el.get("tags", {})
+    for element in elements:
+        tags = element.get("tags", {})
         name = tags.get("name") or tags.get("piste:name")
         difficulty_tag = tags.get("piste:difficulty", "")
         official_color = OSM_DIFFICULTY_MAP.get(difficulty_tag)
-        geometry = el.get("geometry", [])
+        geometry = element.get("geometry", [])
 
         if not name or not official_color or len(geometry) < 2:
             continue
@@ -91,7 +91,7 @@ def fetch_trails(resort: dict) -> List[dict]:
             groomings[0] if groomings else "",
         )
         merged = _stitch_ways(geometries)
-        avg_lat = sum(n["lat"] for n in merged) / len(merged)
+        avg_lat = sum(node["lat"] for node in merged) / len(merged)
         mountain = assign_zone(avg_lat, resort["zones"])
 
         trails.append({
@@ -115,28 +115,28 @@ def _stitch_ways(ways: list) -> list:
         return ways[0]
 
     def endpoint(way, end):
-        n = way[-1] if end == "tail" else way[0]
-        return (n["lat"], n["lon"])
+        node = way[-1] if end == "tail" else way[0]
+        return (node["lat"], node["lon"])
 
     chain = [list(w) for w in ways]
     result = chain.pop(0)
 
     while chain:
         tail = endpoint(result, "tail")
-        best_idx, best_rev, best_dist = None, False, float("inf")
+        best_idx, best_reversed, best_dist = None, False, float("inf")
 
         for i, way in enumerate(chain):
-            head = endpoint(way, "head")
-            tail_w = endpoint(way, "tail")
-            d_head = abs(tail[0] - head[0]) + abs(tail[1] - head[1])
-            d_tail = abs(tail[0] - tail_w[0]) + abs(tail[1] - tail_w[1])
-            if d_head < best_dist:
-                best_dist, best_idx, best_rev = d_head, i, False
-            if d_tail < best_dist:
-                best_dist, best_idx, best_rev = d_tail, i, True
+            way_head = endpoint(way, "head")
+            way_tail = endpoint(way, "tail")
+            dist_to_head = abs(tail[0] - way_head[0]) + abs(tail[1] - way_head[1])
+            dist_to_tail = abs(tail[0] - way_tail[0]) + abs(tail[1] - way_tail[1])
+            if dist_to_head < best_dist:
+                best_dist, best_idx, best_reversed = dist_to_head, i, False
+            if dist_to_tail < best_dist:
+                best_dist, best_idx, best_reversed = dist_to_tail, i, True
 
         way = chain.pop(best_idx)
-        if best_rev:
+        if best_reversed:
             way = list(reversed(way))
         start = 1 if endpoint(result, "tail") == (way[0]["lat"], way[0]["lon"]) else 0
         result.extend(way[start:])

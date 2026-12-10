@@ -34,13 +34,13 @@ def compute_metrics(points, elevations):
     for i in range(1, len(points)):
         if elevations[i] is None or elevations[i - 1] is None:
             continue
-        horiz = haversine_distance(
+        horizontal_m = haversine_distance(
             points[i - 1][0], points[i - 1][1],
             points[i][0], points[i][1]
         )
-        vert = abs(elevations[i] - elevations[i - 1])
-        if horiz > 0:
-            slopes.append(math.degrees(math.atan(vert / horiz)))
+        vertical_m = abs(elevations[i] - elevations[i - 1])
+        if horizontal_m > 0:
+            slopes.append(math.degrees(math.atan(vertical_m / horizontal_m)))
 
     return {
         "vertical_drop_ft": round(vertical_drop_ft, 1),
@@ -80,31 +80,33 @@ def score_trails(trails_with_elevations):
     if not computed:
         return []
 
-    vd = np.array([r["vertical_drop_ft"] for r in computed])
-    el = np.array([r["avg_elevation_ft"] for r in computed])
-    ag = np.array([r["avg_slope_deg"] for r in computed])
-    ms = np.array([r["max_slope_deg"] for r in computed])
+    vertical_drops = np.array([r["vertical_drop_ft"] for r in computed])
+    avg_elevations = np.array([r["avg_elevation_ft"] for r in computed])
+    avg_slopes = np.array([r["avg_slope_deg"] for r in computed])
+    max_slopes = np.array([r["max_slope_deg"] for r in computed])
 
     def norm(arr):
-        rng = arr.max() - arr.min()
-        return (arr - arr.min()) / rng if rng > 0 else np.zeros_like(arr)
+        value_range = arr.max() - arr.min()
+        return (arr - arr.min()) / value_range if value_range > 0 else np.zeros_like(arr)
 
-    vd_n, el_n, ag_n, ms_n = norm(vd), norm(el), norm(ag), norm(ms)
+    norm_vertical_drops, norm_avg_elevations, norm_avg_slopes, norm_max_slopes = (
+        norm(vertical_drops), norm(avg_elevations), norm(avg_slopes), norm(max_slopes)
+    )
 
     # Default composite score using NSAA-derived weights (for initial sort)
     default_composite = (
-        WEIGHTS["vertical_drop"] * vd_n
-        + WEIGHTS["elevation"]    * el_n
-        + WEIGHTS["avg_slope"]    * ag_n
-        + WEIGHTS["max_slope"]    * ms_n
+        WEIGHTS["vertical_drop"] * norm_vertical_drops
+        + WEIGHTS["elevation"]    * norm_avg_elevations
+        + WEIGHTS["avg_slope"]    * norm_avg_slopes
+        + WEIGHTS["max_slope"]    * norm_max_slopes
     )
 
     for i, result in enumerate(computed):
         # Include normalized values so the client can recompute with custom weights
-        result["norm_vertical_drop"] = round(float(vd_n[i]), 4)
-        result["norm_avg_elevation"] = round(float(el_n[i]), 4)
-        result["norm_avg_slope"]     = round(float(ag_n[i]), 4)
-        result["norm_max_slope"]     = round(float(ms_n[i]), 4)
+        result["norm_vertical_drop"] = round(float(norm_vertical_drops[i]), 4)
+        result["norm_avg_elevation"] = round(float(norm_avg_elevations[i]), 4)
+        result["norm_avg_slope"]     = round(float(norm_avg_slopes[i]), 4)
+        result["norm_max_slope"]     = round(float(norm_max_slopes[i]), 4)
         result["default_score"]      = round(float(default_composite[i]), 4)
 
     computed.sort(key=lambda r: r["default_score"], reverse=True)

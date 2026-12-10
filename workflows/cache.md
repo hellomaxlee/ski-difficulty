@@ -8,7 +8,7 @@ page loads are instant — without re-hitting OSM or the elevation API.
 `cache/{resort_id}.json` relative to the project root.
 
 ## Behavior
-- **Load**: if file exists, read and return parsed JSON immediately
+- **Load**: if file exists, read and return parsed JSON immediately (`tools/app.py` also keeps an in-memory copy per resort, and replaces `official_distribution` with the resort's `terrain_mix` on load)
 - **Save**: after fresh fetch+score, write result to disk as JSON
 - **Clear**: delete the file for a specific resort (triggered by POST /api/refresh)
 
@@ -18,7 +18,8 @@ The full API response object per resort:
 {
     "trails": [...],
     "official_distribution": {...},
-    "default_weights": {...}
+    "default_weights": {...},
+    "resort": {"id", "name", "location", "theme", "zones"}
 }
 ```
 
@@ -31,3 +32,7 @@ The full API response object per resort:
 ## Invalidation
 - Manual only: `POST /api/refresh?resort={id}` deletes the cache file
 - No TTL — trail geometry and elevation data change rarely
+
+## Pre-population
+- `uv run python populate_caches.py` runs the fetch and score pipeline for every resort in `tools/resorts.py` that has no cache file, and skips the ones that do
+- The cache files for all 27 resorts are committed, so a deploy serves them without calling OSM or the elevation API

@@ -14,12 +14,12 @@ import requests
 
 def haversine_distance(lat1, lon1, lat2, lon2):
     """Return distance in meters between two lat/lon points."""
-    R = 6371000
+    earth_radius_m = 6371000
     phi1, phi2 = math.radians(lat1), math.radians(lat2)
     dphi = math.radians(lat2 - lat1)
     dlambda = math.radians(lon2 - lon1)
     a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2) ** 2
-    return R * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+    return earth_radius_m * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 
 def sample_points(geometry, spacing_m=50):
@@ -36,22 +36,22 @@ def sample_points(geometry, spacing_m=50):
     for i in range(1, len(geometry)):
         lat1, lon1 = geometry[i - 1]["lat"], geometry[i - 1]["lon"]
         lat2, lon2 = geometry[i]["lat"], geometry[i]["lon"]
-        seg_len = haversine_distance(lat1, lon1, lat2, lon2)
+        segment_length = haversine_distance(lat1, lon1, lat2, lon2)
 
-        if seg_len == 0:
+        if segment_length == 0:
             continue
 
         remaining = spacing_m - accumulated
         dist_along = 0.0
 
-        while dist_along + remaining <= seg_len:
+        while dist_along + remaining <= segment_length:
             dist_along += remaining
-            t = dist_along / seg_len
-            sampled.append((lat1 + t * (lat2 - lat1), lon1 + t * (lon2 - lon1)))
+            fraction = dist_along / segment_length
+            sampled.append((lat1 + fraction * (lat2 - lat1), lon1 + fraction * (lon2 - lon1)))
             accumulated = 0.0
             remaining = spacing_m
 
-        accumulated += seg_len - dist_along
+        accumulated += segment_length - dist_along
 
     last = geometry[-1]
     sampled.append((last["lat"], last["lon"]))

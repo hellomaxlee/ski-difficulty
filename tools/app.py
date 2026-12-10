@@ -3,9 +3,11 @@ FastAPI app for the Ski Trail Analyzer.
 Run with: uv run uvicorn tools.app:app --reload --host 0.0.0.0 --port 8000
 """
 
+from collections import Counter
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import HTMLResponse
-from pathlib import Path
 
 from tools.resorts import RESORTS
 from tools.fetch_trails import fetch_trails
@@ -33,14 +35,13 @@ def analyze_resort(resort_id: str) -> dict:
     print("Scoring trails...")
     scored = score_trails(trails_with_elevations)
 
-    from collections import Counter
     counts = Counter(t["official"] for t in scored)
     total = len(scored)
-    computed_dist = {k: round(v / total, 4) for k, v in counts.items()}
+    computed_distribution = {k: round(v / total, 4) for k, v in counts.items()}
 
     return {
         "trails": scored,
-        "official_distribution": resort.get("terrain_mix", computed_dist),
+        "official_distribution": resort.get("terrain_mix", computed_distribution),
         "default_weights": WEIGHTS,
         "resort": {
             "id": resort_id,

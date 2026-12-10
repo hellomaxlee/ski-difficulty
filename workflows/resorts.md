@@ -32,8 +32,9 @@ Black and Double Black is estimated from resort materials and trail maps.
 - Compute avg latitude of merged trail geometry
 - Iterate zones in order; assign the first zone whose `lat_threshold` exceeds avg_lat
 - Single-mountain resorts have one zone with `lat_threshold: inf`
+- Implemented as `assign_zone(avg_lat, zones)` in `tools/resorts.py`, called from `fetch_trails`
 
-## Supported Resorts (top 15 US by skiable acreage + Sugarbush)
+## Supported Resorts (27)
 | ID              | Resort                  | State |
 |-----------------|-------------------------|-------|
 | sugarbush       | Sugarbush Resort        | VT    |
@@ -51,6 +52,18 @@ Black and Double Black is estimated from resort materials and trail maps.
 | copper_mountain | Copper Mountain         | CO    |
 | sun_valley      | Sun Valley              | ID    |
 | keystone        | Keystone Resort         | CO    |
+| aspen_snowmass  | Aspen Snowmass          | CO    |
+| camelback       | Camelback Resort        | PA    |
+| palisades_tahoe | Palisades Tahoe         | CA    |
+| mt_bachelor     | Mt. Bachelor            | OR    |
+| winter_park     | Winter Park Resort      | CO    |
+| northstar       | Northstar California    | CA    |
+| alta            | Alta Ski Area           | UT    |
+| telluride       | Telluride Ski Resort    | CO    |
+| deer_valley     | Deer Valley Resort      | UT    |
+| crested_butte   | Crested Butte           | CO    |
+| arapahoe_basin  | Arapahoe Basin          | CO    |
+| taos            | Taos Ski Valley         | NM    |
 
 ## Color Themes
 Each resort has a unique palette reflecting its regional character:
