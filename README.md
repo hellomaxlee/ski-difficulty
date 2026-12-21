@@ -1,10 +1,14 @@
 # Ski Difficulty
-### **App is at: https://ski-difficulty-production.up.railway.app/**
 
-- Ski Difficulty rates ski runs based on max slope, average slope, elevation, and vertical drop with customizable weights.
-- The app computes a normalized predicted run color based on real world terrain and topographical data, and compares a predicted run color to the official color based on user's prioritized criteria.
-- The app currently supports 27 large U.S. ski resorts.
-- This was my first time using Claude Code to build an app!
+A web app that rates ski runs from terrain data and compares the result with each run's official color.
+
+**Live:** https://ski-difficulty-production.up.railway.app/
+
+## What it does
+
+- Scores each run on maximum slope, average slope, elevation, and vertical drop, with weights you set.
+- Predicts a normalized run color from real terrain and topographical data and compares it with the official color.
+- Covers 27 large U.S. ski resorts.
 
 ## Architecture
 
@@ -29,4 +33,17 @@ flowchart TD
     Railway["Railway: Procfile, uvicorn tools.app:app"] --> App
 ```
 
-Run locally: `uv sync`, then `uv run python tools/run.py` (serves on http://localhost:8000).
+## Stack
+
+`Python` · `FastAPI` · `uv` · `OpenStreetMap Overpass API` · `OpenTopoData` · `Railway`
+
+## Run locally
+
+```bash
+uv sync
+uv run python tools/run.py   # serves on http://localhost:8000
+```
+
+## Notes
+
+This was the first app I built with Claude Code.
