@@ -14,23 +14,22 @@ A web app that rates ski runs from terrain data and compares the result with eac
 
 ```mermaid
 flowchart TD
-    Browser["Browser: tools/templates/index.html, weight sliders, client-side classification"] -->|"GET /api/resorts, GET /api/trails"| App[tools/app.py FastAPI app]
-    Browser -->|POST /api/refresh| App
-    App --> Mem[(in-memory cache)]
-    App --> Cache[tools/cache.py]
-    Cache --> Disk[("cache/resort_id.json, 27 committed files")]
-    App -->|cache miss| Trails[tools/fetch_trails.py]
-    Resorts[tools/resorts.py: bbox, terrain mix, zones, theme] --> App
+    Browser["Browser:<br/>weight sliders"] -->|GET resorts, trails| App["FastAPI app"]
+    Browser -->|POST refresh| App
+    App --> Mem[("Memory<br/>cache")]
+    App --> Cache["Disk cache"]
+    Cache --> Disk[("27 resort<br/>JSON files")]
+    App -->|cache miss| Trails["Trail<br/>fetcher"]
+    Resorts["Resort<br/>definitions"] --> App
     Resorts --> Trails
-    Trails --> Overpass[OpenStreetMap Overpass API]
-    Trails --> Elev[tools/fetch_elevations.py]
-    Elev --> Topo[OpenTopoData SRTM30m API]
-    Elev --> Score[tools/score_trails.py]
+    Trails --> Overpass["Overpass<br/>API"]
+    Trails --> Elev["Elevation<br/>fetcher"]
+    Elev --> Topo["OpenTopoData<br/>API"]
+    Elev --> Score["Trail<br/>scorer"]
     Score --> App
-    Populate[populate_caches.py] --> Trails
+    Populate["Cache<br/>populator"] --> Trails
     Populate --> Cache
-    Run[tools/run.py local dev] --> App
-    Railway["Railway: Procfile, uvicorn tools.app:app"] --> App
+    Railway["Railway"] --> App
 ```
 
 ## Stack
